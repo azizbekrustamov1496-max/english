@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4000 EEW — B1 Trainer</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #f5f5f0; min-height: 100vh; padding: 1rem; }
+.app { max-width: 600px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 1.5rem; padding-top: 1rem; }
+.header h1 { font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+.header p { font-size: 13px; color: #666; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.5rem; }
+.stat { background: #fff; border-radius: 10px; padding: 12px; text-align: center; border: 1px solid #e5e5e0; }
+.stat-num { font-size: 24px; font-weight: 600; color: #1a1a1a; }
+.stat-label { font-size: 11px; color: #888; margin-top: 2px; }
+.mode-tabs { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+.tab { font-size: 12px; padding: 6px 14px; border-radius: 8px; border: 1px solid #ddd; color: #555; cursor: pointer; background: #fff; transition: all 0.15s; }
+.tab.active { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+.progress-bar { height: 5px; background: #e5e5e0; border-radius: 3px; margin-bottom: 1rem; overflow: hidden; }
+.progress-fill { height: 100%; background: #1D9E75; transition: width 0.4s; border-radius: 3px; }
+.card { background: #fff; border: 1px solid #e5e5e0; border-radius: 14px; padding: 1.5rem; margin-bottom: 1rem; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.mode-badge { font-size: 11px; background: #E1F5EE; color: #0F6E56; padding: 3px 12px; border-radius: 20px; margin-bottom: 12px; font-weight: 500; }
+.word-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.word { font-size: 32px; font-weight: 600; color: #1a1a1a; }
+.audio-btn { background: #E1F5EE; border: none; border-radius: 50%; width: 38px; height: 38px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; transition: background 0.15s; }
+.audio-btn:hover { background: #9FE1CB; }
+.audio-btn.playing { background: #1D9E75; }
+.audio-btn.playing svg { fill: #fff; }
+.hint { font-size: 13px; color: #888; }
+.question { font-size: 15px; color: #333; margin-top: 16px; margin-bottom: 4px; line-height: 1.5; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 12px; }
+.opt-btn { background: #f5f5f0; border: 1px solid #e0e0db; border-radius: 9px; padding: 11px 12px; font-size: 14px; color: #333; cursor: pointer; transition: background 0.15s; line-height: 1.4; }
+.opt-btn:hover { background: #eaeae5; }
+.opt-btn.correct { background: #EAF3DE; border-color: #639922; color: #3B6D11; font-weight: 500; }
+.opt-btn.wrong { background: #FCEBEB; border-color: #E24B4A; color: #A32D2D; }
+.input-row { display: flex; gap: 8px; width: 100%; margin-top: 12px; }
+.input-row input { flex: 1; padding: 10px 14px; border: 1px solid #ddd; border-radius: 9px; font-size: 14px; outline: none; font-family: inherit; }
+.input-row input:focus { border-color: #1D9E75; }
+.input-row button, .controls button { background: #fff; border: 1px solid #ddd; border-radius: 9px; padding: 10px 18px; font-size: 14px; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+.input-row button:hover, .controls button:hover { background: #f0f0eb; }
+.feedback { font-size: 14px; margin-top: 10px; padding: 10px 16px; border-radius: 10px; line-height: 1.5; }
+.feedback.good { background: #EAF3DE; color: #3B6D11; }
+.feedback.bad { background: #FCEBEB; color: #A32D2D; }
+.controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.btn-next { background: #1D9E75 !important; color: #fff !important; border-color: #1D9E75 !important; }
+.btn-next:hover { background: #0F6E56 !important; }
+.replay-btn { display: inline-flex; align-items: center; gap: 5px; background: #f5f5f0; border: 1px solid #ddd; border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; color: #444; margin-top: 8px; transition: background 0.15s; }
+.replay-btn:hover { background: #E1F5EE; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>📚 4000 EEW — B1 Trainer</h1>
+    <p>Book 1 &amp; 2 so'zlari · audio talaffuz bilan</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="s-correct">0</div><div class="stat-label">✅ To'g'ri</div></div>
+    <div class="stat"><div class="stat-num" id="s-wrong">0</div><div class="stat-label">❌ Noto'g'ri</div></div>
+    <div class="stat"><div class="stat-num" id="s-streak">0</div><div class="stat-label">🔥 Streak</div></div>
+  </div>
+
+  <div class="mode-tabs">
+    <button class="tab active" onclick="setMode('mcq')">🎯 Tanlov (MCQ)</button>
+    <button class="tab" onclick="setMode('type')">⌨️ Yozish</button>
+    <button class="tab" onclick="setMode('reverse')">🔄 Tarjimadan inglizcha</button>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+
+  <div class="card" id="main-card">
+    <div style="color:#888;">Yuklanmoqda...</div>
+  </div>
+
+  <div id="feedback-area"></div>
+
+  <div class="controls" id="ctrl-area">
+    <button class="btn-next" id="next-btn" onclick="loadQuestion()" style="display:none;">Keyingisi →</button>
+  </div>
+</div>
+
+<script>
+const wordPool = [
+  {word:"abandon",uz:"tashlab ketmoq",pos:"v",hint:"to leave sb/sth"},
+  {word:"capable",uz:"qodir",pos:"adj",hint:"able to do sth"},
+  {word:"defend",uz:"himoya qilmoq",pos:"v",hint:"to protect from harm"},
+  {word:"emerge",uz:"paydo bo'lmoq",pos:"v",hint:"to come out"},
+  {word:"fortune",uz:"boylik / omad",pos:"n",hint:"wealth or luck"},
+  {word:"generous",uz:"saxiy",pos:"adj",hint:"giving freely"},
+  {word:"harvest",uz:"hosil yig'ish",pos:"n/v",hint:"collecting crops"},
+  {word:"innocent",uz:"begunoh",pos:"adj",hint:"not guilty"},
+  {word:"jealous",uz:"hasadchi",pos:"adj",hint:"envious of others"},
+  {word:"keen",uz:"ishtiyoqli",pos:"adj",hint:"very interested"},
+  {word:"loyal",uz:"sodiq",pos:"adj",hint:"faithful and devoted"},
+  {word:"miserable",uz:"baxtsiz",pos:"adj",hint:"very unhappy"},
+  {word:"noble",uz:"olijanob",pos:"adj",hint:"having high moral qualities"},
+  {word:"obstacle",uz:"to'siq",pos:"n",hint:"something blocking your way"},
+  {word:"patient",uz:"sabr-toqatli",pos:"adj",hint:"able to wait calmly"},
+  {word:"rapid",uz:"tez",pos:"adj",hint:"happening quickly"},
+  {word:"scarce",uz:"kam",pos:"adj",hint:"not enough of sth"},
+  {word:"territory",uz:"hudud",pos:"n",hint:"area of land"},
+  {word:"unique",uz:"noyob",pos:"adj",hint:"one of a kind"},
+  {word:"vanish",uz:"g'oyib bo'lmoq",pos:"v",hint:"to disappear suddenly"},
+  {word:"weary",uz:"charchagan",pos:"adj",hint:"very tired"},
+  {word:"yield",uz:"hosil bermoq",pos:"v",hint:"to produce or give way"},
+  {word:"ancient",uz:"qadimiy",pos:"adj",hint:"very old"},
+  {word:"benefit",uz:"foyda",pos:"n",hint:"an advantage or profit"},
+  {word:"collapse",uz:"qulamoq",pos:"v",hint:"to fall down suddenly"},
+  {word:"desperate",uz:"umidsiz",pos:"adj",hint:"feeling no hope"},
+  {word:"enormous",uz:"ulkan",pos:"adj",hint:"very large"},
+  {word:"fierce",uz:"shiddatli",pos:"adj",hint:"very strong or violent"},
+  {word:"grateful",uz:"minnatdor",pos:"adj",hint:"feeling thankful"},
+  {word:"humble",uz:"kamtarin",pos:"adj",hint:"not proud"},
+  {word:"impact",uz:"ta'sir",pos:"n",hint:"a strong effect"},
+  {word:"judge",uz:"hukm qilmoq",pos:"v",hint:"to form an opinion"},
+  {word:"knowledge",uz:"bilim",pos:"n",hint:"facts and understanding"},
+  {word:"legend",uz:"afsona",pos:"n",hint:"an old popular story"},
+  {word:"merely",uz:"faqatgina",pos:"adv",hint:"only; just"},
+  {word:"native",uz:"mahalliy",pos:"adj",hint:"belonging to a place by birth"},
+  {word:"obtain",uz:"erishmoq",pos:"v",hint:"to get sth"},
+  {word:"preserve",uz:"saqlash",pos:"v",hint:"to keep sth safe"},
+  {word:"quest",uz:"izlash / maqsad",pos:"n",hint:"a long search"},
+  {word:"realize",uz:"anglash / tushunmoq",pos:"v",hint:"to become aware of"},
+  {word:"severe",uz:"og'ir / qattiq",pos:"adj",hint:"very serious or harsh"},
+  {word:"triumph",uz:"g'alaba",pos:"n",hint:"a great victory"},
+  {word:"urgent",uz:"shoshilinch",pos:"adj",hint:"needing immediate action"},
+  {word:"vital",uz:"muhim",pos:"adj",hint:"absolutely necessary"},
+  {word:"wisdom",uz:"donolik",pos:"n",hint:"deep understanding and good judgment"},
+  {word:"accurate",uz:"aniq",pos:"adj",hint:"correct and without errors"},
+  {word:"bizarre",uz:"g'alati",pos:"adj",hint:"very strange"},
+  {word:"cautious",uz:"ehtiyotkor",pos:"adj",hint:"being careful about danger"},
+  {word:"dedicate",uz:"bag'ishlamoq",pos:"v",hint:"to give time/effort to sth"},
+  {word:"efficient",uz:"samarali",pos:"adj",hint:"working without waste"},
+  {word:"fade",uz:"so'nmoq",pos:"v",hint:"to lose color or strength"},
+  {word:"genuine",uz:"haqiqiy",pos:"adj",hint:"real, not fake"},
+  {word:"hostile",uz:"dushmanona",pos:"adj",hint:"unfriendly and aggressive"},
+  {word:"inspire",uz:"ilhomlantirmoq",pos:"v",hint:"to encourage creativity"},
+  {word:"justice",uz:"adolat",pos:"n",hint:"fairness and right behavior"},
+  {word:"liberty",uz:"ozodlik",pos:"n",hint:"freedom"},
+  {word:"migrate",uz:"ko'chib o'tmoq",pos:"v",hint:"to move from one place to another"},
+  {word:"numerous",uz:"ko'p",pos:"adj",hint:"many"},
+  {word:"oppose",uz:"qarshi turmoq",pos:"v",hint:"to disagree or resist"},
+  {word:"predict",uz:"bashorat qilmoq",pos:"v",hint:"to say what will happen"},
+  {word:"recover",uz:"tiklanmoq",pos:"v",hint:"to get better after illness"},
+  {word:"reliable",uz:"ishonchli",pos:"adj",hint:"can be trusted"},
+  {word:"require",uz:"talab qilmoq",pos:"v",hint:"to need sth"},
+  {word:"solution",uz:"yechim",pos:"n",hint:"answer to a problem"},
+  {word:"struggle",uz:"kurash",pos:"n/v",hint:"to try hard against difficulty"},
+  {word:"sufficient",uz:"yetarli",pos:"adj",hint:"enough for a purpose"},
+  {word:"threaten",uz:"tahdid qilmoq",pos:"v",hint:"to say you will harm sb"},
+  {word:"transfer",uz:"ko'chirmoq",pos:"v",hint:"to move from one place to another"},
+  {word:"uncertain",uz:"noaniq",pos:"adj",hint:"not sure or clear"},
+  {word:"urban",uz:"shahar",pos:"adj",hint:"related to a city"},
+  {word:"worship",uz:"sig'inmoq",pos:"v",hint:"to show religious devotion"},
+];
+
+let mode = 'mcq';
+let current = null;
+let answered = false;
+let correct = 0, wrong = 0, streak = 0;
+let asked = 0;
+let currentUtterance = null;
+
+// --- Audio / TTS ---
+function speakWord(word, onend) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(word);
+  utter.lang = 'en-US';
+  utter.rate = 0.78;   // 1x dan pastroq — aniq, sekin, tiniq
+  utter.pitch = 1;
+  utter.volume = 1;
+
+  // Eng yaxshi inglizcha ovozni tanlash
+  function pickVoice() {
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = ['Google US English', 'Microsoft Zira', 'Microsoft David', 'Samantha', 'Karen', 'Daniel'];
+    for (const name of preferred) {
+      const v = voices.find(v => v.name === name);
+      if (v) return v;
+    }
+    return voices.find(v => v.lang === 'en-US') ||
+           voices.find(v => v.lang.startsWith('en')) ||
+           null;
+  }
+
+  const v = pickVoice();
+  if (v) utter.voice = v;
+  if (onend) utter.onend = onend;
+  currentUtterance = utter;
+  window.speechSynthesis.speak(utter);
+}
+
+function audioBtn() {
+  return `<button class="audio-btn" id="audio-btn" onclick="onAudioClick()" title="Talaffuzni tinglash">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="#1D9E75" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+    </svg>
+  </button>`;
+}
+
+function onAudioClick() {
+  if (!current) return;
+  const btn = document.getElementById('audio-btn');
+  if (btn) btn.classList.add('playing');
+  speakWord(current.word, () => {
+    const b = document.getElementById('audio-btn');
+    if (b) b.classList.remove('playing');
+  });
+}
+
+// auto-play on card load
+function autoPlay() {
+  setTimeout(() => speakWord(current.word), 200);
+}
+
+// --- Mode ---
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['mcq','type','reverse'][i] === m);
+  });
+  loadQuestion();
+}
+
+function shuffle(arr) { return [...arr].sort(() => Math.random()-0.5); }
+
+function getOptions(word, field) {
+  const others = wordPool.filter(w => w.word !== word.word);
+  return shuffle([word[field], ...shuffle(others).slice(0,3).map(w => w[field])]);
+}
+
+function loadQuestion() {
+  answered = false;
+  document.getElementById('feedback-area').innerHTML = '';
+  document.getElementById('next-btn').style.display = 'none';
+  window.speechSynthesis && window.speechSynthesis.cancel();
+
+  current = wordPool[Math.floor(Math.random() * wordPool.length)];
+  asked++;
+  document.getElementById('prog').style.width = Math.min(100, (asked / wordPool.length) * 100) + '%';
+
+  const card = document.getElementById('main-card');
+
+  if (mode === 'mcq') {
+    const opts = getOptions(current, 'uz');
+    card.innerHTML = `
+      <div class="mode-badge">So'zni toping</div>
+      <div class="word-row">
+        <span class="word">${current.word}</span>
+        ${audioBtn()}
+      </div>
+      <div class="hint">${current.pos} · ${current.hint}</div>
+      <div class="question">Bu so'zning O'zbekcha tarjimasi nima?</div>
+      <div class="options">${opts.map(o=>`<button class="opt-btn" onclick="checkMcq(this,${JSON.stringify(o)})">${o}</button>`).join('')}</div>
+    `;
+    autoPlay();
+
+  } else if (mode === 'type') {
+    card.innerHTML = `
+      <div class="mode-badge">Inglizcha yozing</div>
+      <div style="font-size:26px; font-weight:600; color:#1a1a1a; margin-bottom:8px;">${current.uz}</div>
+      <div class="hint">${current.pos} · ${current.hint}</div>
+      <div class="question">Bu so'zning inglizcha yozilishi?</div>
+      <div class="input-row">
+        <input type="text" id="type-inp" placeholder="inglizcha yozing..." onkeydown="if(event.key==='Enter')checkType()">
+        <button onclick="checkType()">Tekshir</button>
+      </div>
+    `;
+    setTimeout(() => document.getElementById('type-inp')?.focus(), 50);
+
+  } else {
+    const opts = getOptions(current, 'word');
+    card.innerHTML = `
+      <div class="mode-badge">Inglizcha toping</div>
+      <div style="font-size:26px; font-weight:600; color:#1a1a1a; margin-bottom:8px;">${current.uz}</div>
+      <div class="hint">${current.pos} · ${current.hint}</div>
+      <div class="question">Qaysi ingliz so'zi shunga mos keladi?</div>
+      <div class="options">${opts.map(o=>`<button class="opt-btn" onclick="checkReverse(this,${JSON.stringify(o)})">${o}</button>`).join('')}</div>
+    `;
+  }
+}
+
+function updateStats(isOk) {
+  if (isOk) { correct++; streak++; } else { wrong++; streak = 0; }
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent = wrong;
+  document.getElementById('s-streak').textContent = streak;
+}
+
+function replayHtml() {
+  return `<button class="replay-btn" onclick="onAudioClick()">🔊 Qayta tinglash</button>`;
+}
+
+function showFeedback(isOk, msg) {
+  document.getElementById('feedback-area').innerHTML =
+    `<div class="feedback ${isOk?'good':'bad'}">${isOk ? '✓ ' : '✗ '}${msg}</div>
+     ${replayHtml()}`;
+  document.getElementById('next-btn').style.display = '';
+  answered = true;
+  // auto-play correct word after wrong answer
+  if (!isOk) setTimeout(() => speakWord(current.word), 600);
+}
+
+function checkMcq(btn, chosen) {
+  if (answered) return;
+  const isOk = chosen === current.uz;
+  updateStats(isOk);
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    if (b.textContent.trim() === current.uz) b.classList.add('correct');
+    else if (b === btn && !isOk) b.classList.add('wrong');
+  });
+  showFeedback(isOk, isOk ? `To'g'ri! "${current.word}" = ${current.uz}` : `Noto'g'ri. To'g'ri javob: ${current.uz}`);
+}
+
+function checkType() {
+  if (answered) return;
+  const val = document.getElementById('type-inp').value.trim().toLowerCase();
+  const isOk = val === current.word.toLowerCase();
+  updateStats(isOk);
+  document.getElementById('type-inp').style.borderColor = isOk ? '#639922' : '#E24B4A';
+  showFeedback(isOk, isOk ? `To'g'ri! "${current.uz}" = ${current.word}` : `Noto'g'ri. To'g'ri javob: "${current.word}"`);
+}
+
+function checkReverse(btn, chosen) {
+  if (answered) return;
+  const isOk = chosen === current.word;
+  updateStats(isOk);
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    if (b.textContent.trim() === current.word) b.classList.add('correct');
+    else if (b === btn && !isOk) b.classList.add('wrong');
+  });
+  // show word with audio in feedback area after answering
+  if (isOk) {
+    showFeedback(true, `Ajoyib! "${current.word}" to'g'ri`);
+  } else {
+    showFeedback(false, `Noto'g'ri. To'g'ri javob: "${current.word}"`);
+  }
+}
+
+// Wait for voices to load then start
+if (window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = () => {};
+  setTimeout(loadQuestion, 300);
+} else {
+  loadQuestion();
+}
+</script>
+</body>
+</html>
